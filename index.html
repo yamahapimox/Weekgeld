@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#183b35">
-<link rel="manifest" href="./manifest.webmanifest">
 <title>Mijn Weekgeld</title>
 <style>
 :root{--green:#183b35;--mint:#e7f1ed;--paper:#f6f7f5;--ink:#17211f;--muted:#66736f;--red:#a33b35}
@@ -39,9 +38,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 25px}
 </section>
 <section class="card">
  <h2>Verdeling van je weekbudget</h2>
- <div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+ <div class="row">
   <div class="field"><label for="groceries">Boodschappen (€)</label><input id="groceries" type="number" min="0" step=".50" value="70"></div>
-  <div class="field"><label for="weed">Wiet (€)</label><input id="weed" type="number" min="0" step=".50" value="0"></div>
   <div class="field"><label for="living">Leefgeld (€)</label><input id="living" type="number" min="0" step=".50" value="50"></div>
  </div>
  <div class="muted" id="splitStatus">Samen €120,00</div>
@@ -51,7 +49,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 25px}
  <h2>Uitgave of extra inkomen toevoegen</h2>
  <div class="row">
   <div class="field"><label for="kind">Soort</label><select id="kind"><option value="expense">Uitgave</option><option value="income">Extra inkomen</option></select></div>
-  <div class="field"><label for="category">Categorie</label><select id="category"><option>Boodschappen</option><option>Wiet</option><option>Leefgeld</option><option>Overig</option></select></div>
+  <div class="field"><label for="category">Categorie</label><select id="category"><option>Boodschappen</option><option>Leefgeld</option><option>Overig</option></select></div>
  </div>
  <div class="field"><label for="description">Omschrijving</label><input id="description" placeholder="Bijv. supermarkt of brood"></div>
  <div class="field"><label for="amount">Bedrag (€)</label><input id="amount" type="number" min=".01" step=".01" placeholder="0,00"></div>
@@ -74,28 +72,24 @@ const money=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).
 const monday=d=>{let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const keyDate=d=>{let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 let weekKey=keyDate(monday(new Date()));
-let state=JSON.parse(localStorage.getItem('mwg_'+weekKey)||'null')||{transactions:[],groceries:70,weed:0,living:50};
-if(state.weed===undefined)state.weed=0;
+let state=JSON.parse(localStorage.getItem('mwg_'+weekKey)||'null')||{transactions:[],groceries:70,living:50};
 function save(){localStorage.setItem('mwg_'+weekKey,JSON.stringify(state));render()}
 function totalSpent(){return state.transactions.reduce((s,t)=>s+(t.kind==='expense'?t.amount:-t.amount),0)}
 function render(){
- $('groceries').value=state.groceries;$('weed').value=state.weed;$('living').value=state.living;
+ $('groceries').value=state.groceries;$('living').value=state.living;
  let spent=totalSpent(),remaining=120-spent;
  $('remaining').textContent=money(remaining);$('spent').textContent=money(state.transactions.filter(t=>t.kind==='expense').reduce((s,t)=>s+t.amount,0));
  $('bar').style.width=Math.max(0,Math.min(100,spent/120*100))+'%';
- $('splitStatus').textContent='Samen '+money(Number(state.groceries)+Number(state.weed)+Number(state.living))+(Number(state.groceries)+Number(state.living)===120?'':' — let op: dit is niet precies €120.');
+ $('splitStatus').textContent='Samen '+money(Number(state.groceries)+Number(state.living))+(Number(state.groceries)+Number(state.living)===120?'':' — let op: dit is niet precies €120.');
  let names=['ma','di','wo','do','vr','za','zo'],start=monday(new Date());
  $('days').innerHTML=names.map((n,i)=>{let d=new Date(start);d.setDate(d.getDate()+i);let sum=state.transactions.filter(t=>t.date===keyDate(d)&&t.kind==='expense').reduce((s,t)=>s+t.amount,0);return `<div class="day">${n}<strong>${money(sum)}</strong></div>`}).join('');
  $('entries').innerHTML=state.transactions.length?state.transactions.slice().reverse().map(t=>`<div class="entry"><div><strong>${esc(t.description||t.category)}</strong><div class="muted">${t.date} · ${esc(t.category)} · ${t.kind==='income'?'Inkomen':'Uitgave'}</div></div><div class="amount ${t.kind==='income'?'positive':'negative'}">${t.kind==='income'?'+':'−'}${money(t.amount)}</div></div>`).join(''):'<div class="muted" style="padding:12px 0">Nog geen transacties.</div>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('saveSplit').onclick=()=>{let g=Number($('groceries').value),w=Number($('weed').value),l=Number($('living').value);if(g<0||w<0||l<0||!Number.isFinite(g+w+l)){alert('Vul geldige bedragen in.');return}if(Math.round((g+w+l)*100)!==12000){alert('Boodschappen, Wiet en Leefgeld moeten samen precies €120,00 zijn.');return}state.groceries=g;state.weed=w;state.living=l;save()};
+$('saveSplit').onclick=()=>{let g=Number($('groceries').value),l=Number($('living').value);if(g<0||l<0||!Number.isFinite(g+l)){alert('Vul geldige bedragen in.');return}state.groceries=g;state.living=l;save()};
 $('add').onclick=()=>{let a=Number($('amount').value);if(!(a>0)){alert('Vul een bedrag groter dan nul in.');return}state.transactions.push({kind:$('kind').value,category:$('category').value,description:$('description').value.trim(),amount:a,date:keyDate(new Date())});$('amount').value='';$('description').value='';save()};
-$('reset').onclick=()=>{if(confirm('Weet je zeker dat je alle gegevens van deze week wilt wissen?')){state={transactions:[],groceries:70,weed:0,living:50};save()}};
+$('reset').onclick=()=>{if(confirm('Weet je zeker dat je alle gegevens van deze week wilt wissen?')){state={transactions:[],groceries:70,living:50};save()}};
 $('export').onclick=()=>{let lines=['Datum;Soort;Categorie;Omschrijving;Bedrag'];state.transactions.forEach(t=>lines.push([t.date,t.kind,t.category,'"'+t.description.replaceAll('"','""')+'"',t.amount.toFixed(2).replace('.',',')].join(';')));let blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mijn-weekgeld-'+weekKey+'.csv';a.click();URL.revokeObjectURL(url)};
 render();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
-}
 </script>
 </body></html>
