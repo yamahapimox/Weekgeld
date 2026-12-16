@@ -1,4 +1,4 @@
-const CACHE = 'weekgeld-v3';
+const CACHE = 'weekgeld-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', event => {
