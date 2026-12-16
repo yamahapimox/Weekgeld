@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#183b35">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>Mijn Weekgeld</title>
 <style>
 :root{--green:#183b35;--mint:#e7f1ed;--paper:#f6f7f5;--ink:#17211f;--muted:#66736f;--red:#a33b35}
@@ -91,5 +92,8 @@ $('add').onclick=()=>{let a=Number($('amount').value);if(!(a>0)){alert('Vul een 
 $('reset').onclick=()=>{if(confirm('Weet je zeker dat je alle gegevens van deze week wilt wissen?')){state={transactions:[],groceries:70,living:50};save()}};
 $('export').onclick=()=>{let lines=['Datum;Soort;Categorie;Omschrijving;Bedrag'];state.transactions.forEach(t=>lines.push([t.date,t.kind,t.category,'"'+t.description.replaceAll('"','""')+'"',t.amount.toFixed(2).replace('.',',')].join(';')));let blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mijn-weekgeld-'+weekKey+'.csv';a.click();URL.revokeObjectURL(url)};
 render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+}
 </script>
 </body></html>
