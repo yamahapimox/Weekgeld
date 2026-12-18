@@ -2,94 +2,128 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#183b35">
+<meta name="description" content="Mijn Weekgeld — houd je weekbudget, uitgaven en extra inkomsten bij.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Mijn Weekgeld</title>
 <style>
-:root{--green:#183b35;--mint:#e7f1ed;--paper:#f6f7f5;--ink:#17211f;--muted:#66736f;--red:#a33b35}
+:root{color-scheme:light;--green:#183b35;--mint:#e7f1ed;--paper:#f4f6f3;--ink:#17211f;--muted:#66736f;--red:#a33b35;--line:#e1e8e3;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--green);color:white;padding:22px 18px 26px}header h1{margin:0 0 5px;font-size:25px}header p{margin:0;color:#d4e4df}
-main{max-width:680px;margin:auto;padding:16px}
-.card{background:white;border-radius:16px;padding:17px;margin:0 0 14px;box-shadow:0 2px 10px #10251c0c}
-.balance{display:grid;grid-template-columns:1fr 1fr;gap:12px}.big{font-size:27px;font-weight:750;margin-top:4px}.muted{color:var(--muted);font-size:13px}
-h2{font-size:18px;margin:0 0 12px}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}
-label{font-size:14px;color:var(--muted)}input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #d5ded9;background:white;width:100%;color:var(--ink)}
-button{border:0;background:var(--green);color:white;font-weight:650;margin-top:8px;cursor:pointer}
-button.secondary{background:var(--mint);color:var(--green)}button.danger{background:#f8e9e7;color:var(--red)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.progress{height:10px;border-radius:20px;background:#e8eeea;overflow:hidden;margin-top:10px}.bar{height:100%;background:#4f8d76;width:0}
-.entry{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf0ed}.entry:last-child{border:0}.amount{font-weight:700;white-space:nowrap}.negative{color:var(--red)}.positive{color:#287453}
-.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:#f0f4f1;border-radius:9px;padding:8px 2px;text-align:center;font-size:12px}.day strong{display:block;font-size:14px}
-.smallbtn{width:auto;padding:8px 11px;font-size:13px;margin:0}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 25px}
-@media(max-width:390px){.row{grid-template-columns:1fr}.big{font-size:23px}}
+header{background:var(--green);color:white;padding:22px 18px 25px}header .inner,main{max-width:760px;margin:auto}header h1{margin:0 0 4px;font-size:26px}header p{margin:0;color:#d4e4df}
+main{padding:16px 16px 34px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin:0 0 14px;box-shadow:0 2px 10px #10251c08}
+.balance{display:grid;grid-template-columns:1fr 1fr;gap:12px}.muted{color:var(--muted);font-size:13px}.big{font-size:clamp(23px,6vw,30px);font-weight:780;margin-top:3px;letter-spacing:-.04em}.positive{color:#287453}.negative{color:var(--red)}
+.progress{height:10px;border-radius:20px;background:#e8eeea;overflow:hidden;margin-top:13px}.bar{height:100%;background:#4f8d76;width:0;transition:width .2s}.bar.over{background:var(--red)}
+h2{font-size:18px;margin:0 0 12px}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}label{font-size:14px;color:var(--muted)}
+input,select,button{font:inherit;border-radius:10px;padding:11px 12px;border:1px solid #d5ded9;background:white;width:100%;color:var(--ink);min-width:0}
+button{border:0;background:var(--green);color:white;font-weight:650;cursor:pointer}button.secondary{background:var(--mint);color:var(--green)}button.danger{background:#f8e9e7;color:var(--red)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9ab9aa;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pot{border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}.pot .emoji{font-size:22px}.pot strong{display:block;font-size:15px;margin:4px 0}.pot input{font-size:18px;font-weight:700;padding:8px}.pot .muted{margin-top:7px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1 1 140px}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:#f0f4f1;border-radius:9px;padding:8px 2px;text-align:center;font-size:11px;min-width:0}.day strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #edf0ed}.entry:last-child{border:0}.entry small{display:block;color:var(--muted);font-size:12px}.entry .amount{font-weight:750;white-space:nowrap}.entry button{width:auto;padding:6px 9px;margin-left:6px;font-size:12px}
+.pill{display:inline-block;background:var(--mint);color:var(--green);border-radius:30px;padding:4px 9px;font-size:12px;font-weight:650}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 20px}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.pot{display:grid;grid-template-columns:38px 1fr;gap:0 8px;align-items:center}.pot .emoji{grid-row:span 2}.pot strong{margin:0}.pot input{grid-column:2}.pot .muted{grid-column:2}.row{grid-template-columns:1fr}.card{padding:15px}}
 </style>
 </head>
 <body>
-<header><h1>Mijn Weekgeld</h1><p>Overzicht van je €120 per week</p></header>
+<header><div class="inner"><h1>Mijn Weekgeld</h1><p>Een duidelijk overzicht van jouw geld, iedere week.</p></div></header>
 <main>
 <section class="card">
  <div class="balance">
-  <div><div class="muted">Totaal over deze week</div><div class="big" id="remaining">€ 120,00</div></div>
-  <div><div class="muted">Uitgegeven</div><div class="big" id="spent">€ 0,00</div></div>
+  <div><div class="muted">Nog beschikbaar deze week</div><div class="big" id="remaining">€ 120,00</div></div>
+  <div><div class="muted">Netto uitgegeven</div><div class="big" id="spent">€ 0,00</div></div>
  </div>
  <div class="progress"><div class="bar" id="bar"></div></div>
- <div class="muted" style="margin-top:7px">Weekbudget: €120 — de bedragen worden op dit toestel bewaard.</div>
+ <div class="muted" id="weekLabel" style="margin-top:8px">Weekbudget: €120,00</div>
 </section>
 <section class="card">
- <h2>Verdeling van je weekbudget</h2>
- <div class="row">
-  <div class="field"><label for="groceries">Boodschappen (€)</label><input id="groceries" type="number" min="0" step=".50" value="70"></div>
-  <div class="field"><label for="living">Leefgeld (€)</label><input id="living" type="number" min="0" step=".50" value="50"></div>
+ <h2>Mijn weekbudget verdelen</h2>
+ <div class="field"><label for="total">Totaal weekbudget (€)</label><input id="total" type="number" min="0" step=".01" value="120"></div>
+ <div class="grid">
+  <div class="pot"><span class="emoji">🛒</span><strong>Boodschappen</strong><input id="groceries" type="number" min="0" step=".01" value="80" aria-label="Budget boodschappen"><div class="muted" id="left-groceries">Nog €80,00</div></div>
+  <div class="pot"><span class="emoji">🌿</span><strong>Wiet</strong><input id="personal" type="number" min="0" step=".01" value="25" aria-label="Budget wiet"><div class="muted" id="left-personal">Nog €25,00</div></div>
+  <div class="pot"><span class="emoji">💶</span><strong>Leefgeld</strong><input id="living" type="number" min="0" step=".01" value="15" aria-label="Budget leefgeld"><div class="muted" id="left-living">Nog €15,00</div></div>
  </div>
- <div class="muted" id="splitStatus">Samen €120,00</div>
- <button class="secondary" id="saveSplit">Verdeling opslaan</button>
+ <p class="muted" id="splitStatus">Samen €120,00 verdeeld.</p>
+ <button class="secondary" id="saveSplit">Budgetverdeling opslaan</button>
 </section>
 <section class="card">
  <h2>Uitgave of extra inkomen toevoegen</h2>
  <div class="row">
   <div class="field"><label for="kind">Soort</label><select id="kind"><option value="expense">Uitgave</option><option value="income">Extra inkomen</option></select></div>
-  <div class="field"><label for="category">Categorie</label><select id="category"><option>Boodschappen</option><option>Leefgeld</option><option>Overig</option></select></div>
+  <div class="field"><label for="category">Potje / categorie</label><select id="category"><option value="Boodschappen">Boodschappen</option><option value="Wiet">Wiet</option><option value="Leefgeld">Leefgeld</option><option value="Overig">Overig</option></select></div>
  </div>
- <div class="field"><label for="description">Omschrijving</label><input id="description" placeholder="Bijv. supermarkt of brood"></div>
- <div class="field"><label for="amount">Bedrag (€)</label><input id="amount" type="number" min=".01" step=".01" placeholder="0,00"></div>
+ <div class="field"><label for="description">Omschrijving</label><input id="description" maxlength="80" placeholder="Bijvoorbeeld supermarkt"></div>
+ <div class="field"><label for="amount">Bedrag (€)</label><input id="amount" type="number" min=".01" step=".01" inputmode="decimal" placeholder="0,00"></div>
  <button id="add">Toevoegen</button>
 </section>
 <section class="card">
- <h2>Deze week (maandag t/m zondag)</h2>
+ <h2>Deze week — maandag t/m zondag</h2>
  <div class="weekdays" id="days"></div>
 </section>
 <section class="card">
- <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">Transacties</h2><button class="secondary smallbtn" id="export">Download overzicht</button></div>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">Transacties</h2><span class="pill" id="transactionCount">0 regels</span></div>
  <div id="entries" style="margin-top:8px"><div class="muted">Nog geen transacties.</div></div>
- <button class="danger" id="reset">Nieuwe week starten / alles wissen</button>
 </section>
-<footer>Tip: download dit bestand op je telefoon en open het met je browser. Je gegevens blijven op dit toestel in deze browser.</footer>
+<section class="card">
+ <h2>Gegevens bewaren en terugzetten</h2>
+ <p class="muted">Je gegevens worden op dit apparaat bewaard. Maak af en toe een reservekopie.</p>
+ <div class="actions"><button id="backup" class="secondary">Download reservekopie</button><button id="restore" class="secondary">Laad reservekopie</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+ <div class="actions" style="margin-top:8px"><button id="reset" class="danger">Nieuwe week / gegevens wissen</button></div>
+ <div class="muted" id="status" role="status" aria-live="polite" style="margin-top:10px">App klaar.</div>
+</section>
+<footer>Mijn Weekgeld · werkt ook offline na de eerste keer openen.</footer>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const money=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n);
+(()=>{'use strict';
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n);
+const categories=['Boodschappen','Wiet','Leefgeld','Overig'], ids=['total','groceries','personal','living'];
 const monday=d=>{let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const keyDate=d=>{let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-let weekKey=keyDate(monday(new Date()));
-let state=JSON.parse(localStorage.getItem('mwg_'+weekKey)||'null')||{transactions:[],groceries:70,living:50};
-function save(){localStorage.setItem('mwg_'+weekKey,JSON.stringify(state));render()}
-function totalSpent(){return state.transactions.reduce((s,t)=>s+(t.kind==='expense'?t.amount:-t.amount),0)}
+const dateKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const weekKey=dateKey(monday(new Date()));
+const storageKey='mijn-weekgeld-v3-'+weekKey;
+const defaults={total:120,groceries:80,personal:25,living:15,transactions:[]};
+let state;
+try{state=JSON.parse(localStorage.getItem(storageKey))||defaults}catch{state=defaults}
+if(!state||typeof state!=='object')state=defaults;
+for(const k of ids)if(!Number.isFinite(Number(state[k]))||Number(state[k])<0)state[k]=defaults[k];
+if(!Array.isArray(state.transactions))state.transactions=[];
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));$('status').textContent='Opgeslagen op dit apparaat.'}catch{$('status').textContent='Opslaan lukt niet. Download een reservekopie.'}}
+function safe(v){v=Number(v);return Number.isFinite(v)&&v>=0?v:0}
+function spent(){return state.transactions.reduce((s,t)=>s+(t.kind==='expense'?t.amount:t.kind==='income'?-t.amount:0),0)}
 function render(){
- $('groceries').value=state.groceries;$('living').value=state.living;
- let spent=totalSpent(),remaining=120-spent;
- $('remaining').textContent=money(remaining);$('spent').textContent=money(state.transactions.filter(t=>t.kind==='expense').reduce((s,t)=>s+t.amount,0));
- $('bar').style.width=Math.max(0,Math.min(100,spent/120*100))+'%';
- $('splitStatus').textContent='Samen '+money(Number(state.groceries)+Number(state.living))+(Number(state.groceries)+Number(state.living)===120?'':' — let op: dit is niet precies €120.');
- let names=['ma','di','wo','do','vr','za','zo'],start=monday(new Date());
- $('days').innerHTML=names.map((n,i)=>{let d=new Date(start);d.setDate(d.getDate()+i);let sum=state.transactions.filter(t=>t.date===keyDate(d)&&t.kind==='expense').reduce((s,t)=>s+t.amount,0);return `<div class="day">${n}<strong>${money(sum)}</strong></div>`}).join('');
- $('entries').innerHTML=state.transactions.length?state.transactions.slice().reverse().map(t=>`<div class="entry"><div><strong>${esc(t.description||t.category)}</strong><div class="muted">${t.date} · ${esc(t.category)} · ${t.kind==='income'?'Inkomen':'Uitgave'}</div></div><div class="amount ${t.kind==='income'?'positive':'negative'}">${t.kind==='income'?'+':'−'}${money(t.amount)}</div></div>`).join(''):'<div class="muted" style="padding:12px 0">Nog geen transacties.</div>';
+ ids.forEach(k=>$(k).value=state[k]);
+ const out=state.transactions.filter(t=>t.kind==='expense').reduce((s,t)=>s+t.amount,0);
+ const inc=state.transactions.filter(t=>t.kind==='income').reduce((s,t)=>s+t.amount,0);
+ const net=spent(),remaining=state.total-net;
+ $('remaining').textContent=money(remaining);$('remaining').classList.toggle('negative',remaining<0);
+ $('spent').textContent=money(net);$('bar').style.width=(state.total?Math.min(100,Math.max(0,net/state.total*100)):0)+'%';$('bar').classList.toggle('over',net>state.total);
+ $('weekLabel').textContent='Weekbudget: '+money(state.total)+' · Extra inkomsten: '+money(inc)+' · Uitgaven: '+money(out);
+ const allocation=state.groceries+state.personal+state.living;
+ $('splitStatus').textContent='Samen '+money(allocation)+(Math.abs(allocation-state.total)<.005?' — precies verdeeld.':' — verschil met totaal: '+money(state.total-allocation)+'.');
+ const sums={Boodschappen:0,Wiet:0,Leefgeld:0};
+ for(const t of state.transactions)if(t.kind==='expense'&&Object.hasOwn(sums,t.category))sums[t.category]+=t.amount;
+ $('left-groceries').textContent='Uitgegeven '+money(sums.Boodschappen)+' · Nog '+money(state.groceries-sums.Boodschappen);
+ $('left-personal').textContent='Uitgegeven '+money(sums.Wiet)+' · Nog '+money(state.personal-sums.Wiet);
+ $('left-living').textContent='Uitgegeven '+money(sums.Leefgeld)+' · Nog '+money(state.living-sums.Leefgeld);
+ const names=['ma','di','wo','do','vr','za','zo'],start=monday(new Date());
+ $('days').innerHTML=names.map((n,i)=>{let d=new Date(start);d.setDate(d.getDate()+i);let sum=state.transactions.filter(t=>t.date===dateKey(d)&&t.kind==='expense').reduce((s,t)=>s+t.amount,0);return '<div class="day">'+n+'<strong>'+money(sum)+'</strong></div>'}).join('');
+ $('transactionCount').textContent=state.transactions.length+' regels';
+ $('entries').replaceChildren();
+ if(!state.transactions.length){const p=document.createElement('div');p.className='muted';p.textContent='Nog geen transacties.';$('entries').append(p)}
+ state.transactions.slice().reverse().forEach(t=>{const row=document.createElement('div');row.className='entry';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=t.description||t.category;const meta=document.createElement('small');meta.textContent=t.date+' · '+t.category+' · '+(t.kind==='income'?'Extra inkomen':'Uitgave');info.append(title,meta);const right=document.createElement('div');right.className='amount '+(t.kind==='income'?'positive':'negative');right.textContent=(t.kind==='income'?'+':'−')+money(t.amount);const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Wis';del.setAttribute('aria-label','Verwijder transactie');del.addEventListener('click',()=>{state.transactions=state.transactions.filter(x=>x.id!==t.id);save();render()});right.append(del);row.append(info,right);$('entries').append(row)});
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('saveSplit').onclick=()=>{let g=Number($('groceries').value),l=Number($('living').value);if(g<0||l<0||!Number.isFinite(g+l)){alert('Vul geldige bedragen in.');return}state.groceries=g;state.living=l;save()};
-$('add').onclick=()=>{let a=Number($('amount').value);if(!(a>0)){alert('Vul een bedrag groter dan nul in.');return}state.transactions.push({kind:$('kind').value,category:$('category').value,description:$('description').value.trim(),amount:a,date:keyDate(new Date())});$('amount').value='';$('description').value='';save()};
-$('reset').onclick=()=>{if(confirm('Weet je zeker dat je alle gegevens van deze week wilt wissen?')){state={transactions:[],groceries:70,living:50};save()}};
-$('export').onclick=()=>{let lines=['Datum;Soort;Categorie;Omschrijving;Bedrag'];state.transactions.forEach(t=>lines.push([t.date,t.kind,t.category,'"'+t.description.replaceAll('"','""')+'"',t.amount.toFixed(2).replace('.',',')].join(';')));let blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mijn-weekgeld-'+weekKey+'.csv';a.click();URL.revokeObjectURL(url)};
+$('saveSplit').addEventListener('click',()=>{for(const k of ids)state[k]=safe($(k).value);save();render()});
+$('add').addEventListener('click',()=>{const amount=Number($('amount').value);if(!(amount>0)||!Number.isFinite(amount)){ $('status').textContent='Vul een geldig bedrag in.';return}
+state.transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind:$('kind').value,category:$('category').value,description:$('description').value.trim(),amount:Math.round(amount*100)/100,date:dateKey(new Date())});
+$('amount').value='';$('description').value='';save();render();$('status').textContent='Transactie toegevoegd.'});
+$('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:3,exportedAt:new Date().toISOString(),state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mijn-weekgeld-reservekopie-'+weekKey+'.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Reservekopie gedownload.'});
+$('restore').addEventListener('click',()=>$('backupFile').click());
+$('backupFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result),s=data.state||data;if(!s||!Array.isArray(s.transactions))throw Error();for(const k of ids)if(!Number.isFinite(Number(s[k]))||Number(s[k])<0)throw Error();state={...s,transactions:s.transactions.filter(t=>categories.includes(t.category)&&['income','expense'].includes(t.kind)&&Number.isFinite(t.amount)&&t.amount>0)};save();render();$('status').textContent='Reservekopie teruggezet.'}catch{$('status').textContent='Dit reservekopiebestand is niet geldig.'}e.target.value=''};reader.readAsText(file)});
+$('reset').addEventListener('click',()=>{if(confirm('Weet je zeker dat je de gegevens van deze week wilt wissen? Download eerst een reservekopie als je ze wilt bewaren.')){state={...defaults,transactions:[]};save();render();$('status').textContent='Deze week is leeggemaakt.'}});
 render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
 </script>
 </body></html>
