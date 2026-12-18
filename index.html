@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#245c47">
-  <meta name="description" content="Mijn weekbudget — leefgeld verdelen en uitgaven bijhouden.">
+  <meta name="description" content="Mijn weekbudget — verdeel en houd je weekuitgaven bij.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <title>Mijn weekbudget — leefgeld verdelen</title>
@@ -75,6 +75,6 @@
     window.addExpense=function(category){const field=document.getElementById('expense-'+category),amount=parseFloat(field.value);if(!Number.isFinite(amount)||amount<=0){field.focus();return}expenses.push({category:category,amount:amount,date:new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short'}).format(new Date())});field.value='';render();document.getElementById('saved').textContent='Bedrag toegevoegd en opgeslagen';field.focus()};
     render(false);let hasBackup=false;try{hasBackup=!!localStorage.getItem('weekbudget-snapshot-v1')}catch{}saveData(!hasBackup);document.getElementById('saved').textContent='App klaar voor invoer';
   </script>
-<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 </body>
 </html>
